@@ -10,14 +10,12 @@ class LayarHasil extends StatelessWidget {
     required this.hasil,
     required this.selesai,
     required this.adaError,
-    required this.modeExt,
   });
 
   final String ekspresi;
   final String hasil;
   final bool selesai;
   final bool adaError;
-  final bool modeExt;
 
   @override
   Widget build(BuildContext context) {
@@ -97,28 +95,6 @@ class LayarHasil extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.8,
                         color: statusWarna,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.bg.withAlpha(190),
-                        border: Border.all(
-                          color: c.secondary.withAlpha(120),
-                        ),
-                      ),
-                      child: Text(
-                        modeExt ? 'MODE // EXT' : 'MODE // STD',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                          color: c.secondary,
-                        ),
                       ),
                     ),
                   ],

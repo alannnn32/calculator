@@ -93,11 +93,20 @@ double? hitung(String input) {
 
   tambahKurang = () {
     var nilai = suku();
+    // 200+10% berarti 200 ditambah 10% dari 200.
+    final persen =
+        RegExp(r'^(\d+(\.\d*)?(e[+−]?\d+)?|\([^()]*\))%$');
+    double sukuBerikut() {
+      final awal = i;
+      final v = suku();
+      return persen.hasMatch(s.substring(awal, i)) ? nilai * v : v;
+    }
+
     while (true) {
       if (cocok('+')) {
-        nilai += suku();
+        nilai += sukuBerikut();
       } else if (cocok('−')) {
-        nilai -= suku();
+        nilai -= sukuBerikut();
       } else {
         return nilai;
       }

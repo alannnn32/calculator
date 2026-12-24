@@ -8,6 +8,14 @@ class RiwayatItem {
     required this.waktu,
   });
 
+  factory RiwayatItem.dariJson(Map<String, dynamic> j) => RiwayatItem(
+        ekspresi: j['e'] as String,
+        hasil: j['h'] as String,
+        waktu: j['w'] as String,
+      );
+
+  Map<String, dynamic> keJson() => {'e': ekspresi, 'h': hasil, 'w': waktu};
+
   final String ekspresi;
   final String hasil;
   final String waktu;

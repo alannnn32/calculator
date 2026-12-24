@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:kalkulator_sederhana/app.dart';
 import 'package:kalkulator_sederhana/logic/kalkulator_controller.dart';
@@ -32,6 +33,7 @@ void main() {
   });
 
   testWidgets('aplikasi bisa dibuka', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

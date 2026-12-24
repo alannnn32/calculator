@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app.dart';
 import '../logic/format.dart';
 import '../logic/kalkulator_controller.dart';
+import '../logic/penyimpanan.dart';
 import '../widgets/keypad.dart';
 import '../widgets/layar_hasil.dart';
 
@@ -22,6 +24,36 @@ class KalkulatorPage extends StatefulWidget {
 
 class _KalkulatorPageState extends State<KalkulatorPage> {
   final controller = KalkulatorController();
+
+  @override
+  void initState() {
+    super.initState();
+    Penyimpanan.muatRiwayat().then((data) {
+      if (!mounted) return;
+      // Perhitungan yang dibuat saat memuat tetap berada paling atas.
+      setState(() => controller.riwayat.addAll(data));
+    });
+  }
+
+  void _tekan(String k) {
+    setState(() => controller.tekan(k));
+    if (k == '=') Penyimpanan.simpanRiwayat(controller.riwayat);
+  }
+
+  Future<void> _salin() async {
+    if (controller.adaError) return;
+    final teks = controller.selesai
+        ? tampil(controller.ekspresi)
+        : controller.hasil;
+    if (teks.isEmpty) return;
+    await Clipboard.setData(
+      ClipboardData(text: teks.replaceAll(',', '').replaceAll('−', '-')),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Hasil disalin')),
+    );
+  }
 
   void _bukaRiwayat() {
     final c = context.cyber;
@@ -62,6 +94,7 @@ class _KalkulatorPageState extends State<KalkulatorPage> {
                           TextButton(
                             onPressed: () {
                               setState(() => controller.hapusRiwayat());
+                              Penyimpanan.simpanRiwayat(controller.riwayat);
                               setSheetState(() {});
                             },
                             child: Text(
@@ -246,53 +279,23 @@ class _KalkulatorPageState extends State<KalkulatorPage> {
                       // Panel layar hasil
                       Expanded(
                         flex: 3,
-                        child: LayarHasil(
-                          ekspresi: controller.ekspresi,
-                          hasil: controller.selesai ? '' : controller.hasil,
-                          selesai: controller.selesai,
-                          adaError: controller.adaError,
-                          modeExt: controller.modeExt,
+                        child: GestureDetector(
+                          onLongPress: _salin,
+                          child: LayarHasil(
+                            ekspresi: controller.ekspresi,
+                            hasil: controller.selesai ? '' : controller.hasil,
+                            selesai: controller.selesai,
+                            adaError: controller.adaError,
+                          ),
                         ),
                       ),
-                      // Garis pemisah teknis HUD
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: c.primary.withAlpha(90),
-                              ),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text(
-                                'INPUT // MATRIX',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.0,
-                                  color: c.textMuted,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: c.secondary.withAlpha(90),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      const SizedBox(height: 12),
                       // Keypad utama
                       Expanded(
                         flex: 6,
                         child: Keypad(
                           modeExt: controller.modeExt,
-                          onTekan: (k) => setState(() => controller.tekan(k)),
+                          onTekan: _tekan,
                         ),
                       ),
                     ],

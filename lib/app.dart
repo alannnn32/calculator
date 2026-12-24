@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'logic/penyimpanan.dart';
 import 'pages/kalkulator_page.dart';
 
 enum TemaCyber {
@@ -143,6 +144,15 @@ class _KalkulatorAppState extends State<KalkulatorApp> {
   TemaCyber _temaAktif = TemaCyber.cyber;
 
   @override
+  void initState() {
+    super.initState();
+    Penyimpanan.muatTema().then((nama) {
+      final tema = TemaCyber.values.asNameMap()[nama];
+      if (tema != null && mounted) setState(() => _temaAktif = tema);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palet = CyberPalette.dariTema(_temaAktif);
 
@@ -166,7 +176,10 @@ class _KalkulatorAppState extends State<KalkulatorApp> {
       ),
       home: KalkulatorPage(
         temaAktif: _temaAktif,
-        onGantiTema: (tema) => setState(() => _temaAktif = tema),
+        onGantiTema: (tema) {
+          setState(() => _temaAktif = tema);
+          Penyimpanan.simpanTema(tema.name);
+        },
       ),
     );
   }
