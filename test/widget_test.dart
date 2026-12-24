@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:kalkulator_sederhana/main.dart';
+import 'package:kalkulator_sederhana/app.dart';
+import 'package:kalkulator_sederhana/logic/kalkulator_controller.dart';
+
+KalkulatorController ketik(List<String> tombol) {
+  final c = KalkulatorController();
+  tombol.forEach(c.tekan);
+  return c;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('hasil besar tetap bisa dihitung', () {
+    final c = ketik([...'1000000×1000000'.split(''), '=']);
+    expect(c.ekspresi, '1e+12');
+    c.tekan('=');
+    expect(c.riwayat.length, 1);
+    c.tekan('×');
+    c.tekan('2');
+    expect(c.hasil, '2e+12');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('hasil negatif dikuadratkan jadi positif', () {
+    final c = ketik(['2', '−', '5', '=', 'x²']);
+    expect(c.hasil, '9');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('aplikasi bisa dibuka', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(const KalkulatorApp());
+    expect(find.text('NC-CALC'), findsOneWidget);
   });
 }

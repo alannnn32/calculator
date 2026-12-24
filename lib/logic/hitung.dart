@@ -49,10 +49,10 @@ double? hitung(String input) {
       if (!cocok(')')) throw const FormatException();
       return v;
     }
-    final m = RegExp(r'\d+(\.\d*)?').matchAsPrefix(s, i);
+    final m = RegExp(r'\d+(\.\d*)?(e[+−]?\d+)?').matchAsPrefix(s, i);
     if (m == null) throw const FormatException();
     i = m.end;
-    return double.parse(m.group(0)!);
+    return double.parse(m.group(0)!.replaceAll('−', '-'));
   }
 
   double postfix() {

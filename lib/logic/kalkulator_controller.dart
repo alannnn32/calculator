@@ -17,6 +17,9 @@ class RiwayatItem {
 class KalkulatorController {
   String ekspresi = '';
   bool selesai = false; // true setelah tombol = ditekan
+  bool _hasilUtuh = false; // isi layar adalah satu angka hasil/riwayat
+  // Angka bentuk eksponen di akhir ekspresi, contoh: 1e+12
+  static final _eksponen = RegExp(r'\d+(\.\d*)?e[+−]?\d+$');
   bool modeExt = false; // true jika baris ilmiah EXT aktif
   final List<RiwayatItem> riwayat = [];
 
@@ -40,6 +43,7 @@ class KalkulatorController {
   void muatDariRiwayat(RiwayatItem item) {
     ekspresi = item.hasil.replaceAll(',', '.');
     selesai = false;
+    _hasilUtuh = true;
   }
 
   void hapusRiwayat() => riwayat.clear();
@@ -47,6 +51,9 @@ class KalkulatorController {
   void tekan(String k) => _proses(k);
 
   void _proses(String k) {
+    final hasilUtuh = _hasilUtuh;
+    _hasilUtuh = false;
+
     if (k == 'C') {
       ekspresi = '';
       selesai = false;
@@ -54,7 +61,8 @@ class KalkulatorController {
     }
     if (k == '⌫') {
       if (ekspresi.isNotEmpty) {
-        ekspresi = ekspresi.substring(0, ekspresi.length - 1);
+        final m = _eksponen.firstMatch(ekspresi);
+        ekspresi = ekspresi.substring(0, m?.start ?? ekspresi.length - 1);
       }
       selesai = false;
       return;
@@ -82,11 +90,9 @@ class KalkulatorController {
           if (riwayat.length > 30) riwayat.removeLast();
         }
 
-        // Angka berbentuk eksponen tetap ditampilkan sebagai hasil saja.
-        if (!teks.contains('e')) {
-          ekspresi = teks;
-          selesai = true;
-        }
+        ekspresi = teks;
+        selesai = true;
+        _hasilUtuh = true;
       }
       return;
     }
@@ -97,6 +103,8 @@ class KalkulatorController {
     if (k == 'x²') {
       selesai = false;
       if (ekspresi.length < 48 && RegExp(r'[\d)π%²]').hasMatch(akhir)) {
+        // Hasil negatif dikurung agar (−3)² = 9, bukan −9.
+        if (hasilUtuh && ekspresi.startsWith('−')) ekspresi = '($ekspresi)';
         ekspresi += '²';
       }
       return;
@@ -137,7 +145,8 @@ class KalkulatorController {
       return;
     }
 
-    if (RegExp(r'[%)π²]').hasMatch(akhirBaru)) {
+    if (RegExp(r'[%)π²]').hasMatch(akhirBaru) ||
+        _eksponen.hasMatch(ekspresi)) {
       ekspresi += '×';
     }
 
