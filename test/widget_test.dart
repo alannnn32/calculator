@@ -23,7 +23,12 @@ void main() {
 
   test('hasil negatif dikuadratkan jadi positif', () {
     final c = ketik(['2', '−', '5', '=', 'x²']);
-    expect(c.hasil, '9');
+    expect(c.hasil, '9.00');
+  });
+
+  test('pemisah ribuan otomatis', () {
+    final c = ketik(['1', '0', '0', '0', '0']);
+    expect(c.hasil, '10,000.00');
   });
 
   testWidgets('aplikasi bisa dibuka', (tester) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../logic/format.dart';
 import '../logic/kalkulator_controller.dart';
 import '../widgets/keypad.dart';
 import '../widgets/layar_hasil.dart';
@@ -105,14 +106,14 @@ class _KalkulatorPageState extends State<KalkulatorPage> {
                                 Navigator.pop(ctx);
                               },
                               title: Text(
-                                item.ekspresi,
+                                tampil(item.ekspresi),
                                 style: TextStyle(
                                   color: c.textMuted,
                                   fontSize: 13,
                                 ),
                               ),
                               subtitle: Text(
-                                '= ${item.hasil}',
+                                '= ${duaDesimal(tampil(item.hasil))}',
                                 style: TextStyle(
                                   color: c.secondary,
                                   fontSize: 20,

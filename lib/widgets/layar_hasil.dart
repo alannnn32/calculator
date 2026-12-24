@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../logic/format.dart';
 
 class LayarHasil extends StatelessWidget {
   const LayarHasil({
@@ -46,7 +47,12 @@ class LayarHasil extends StatelessWidget {
             ? c.primary
             : c.secondary;
 
-    final teksUtama = ekspresi.isEmpty ? '0' : ekspresi.replaceAll('.', ',');
+    final angka = tampil(ekspresi);
+    final teksUtama = ekspresi.isEmpty
+        ? '0'
+        : selesai
+            ? duaDesimal(angka)
+            : angka;
 
     return Container(
       width: double.infinity,

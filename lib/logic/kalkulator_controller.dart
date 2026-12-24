@@ -35,13 +35,13 @@ class KalkulatorController {
     if (v == null) return '';
     if (v.isNaN) return 'ERR // INVALID';
     if (!v.isFinite) return 'ERR // DIV 0';
-    return format(v).replaceAll('.', ',');
+    return duaDesimal(tampil(format(v)));
   }
 
   void toggleModeExt() => modeExt = !modeExt;
 
   void muatDariRiwayat(RiwayatItem item) {
-    ekspresi = item.hasil.replaceAll(',', '.');
+    ekspresi = item.hasil;
     selesai = false;
     _hasilUtuh = true;
   }
@@ -71,8 +71,8 @@ class KalkulatorController {
       final v = hitung(ekspresi);
       if (v != null && v.isFinite && !v.isNaN) {
         final teks = format(v);
-        final ekspresiTampil = ekspresi.replaceAll('.', ',');
-        final hasilTampil = teks.replaceAll('.', ',');
+        final ekspresiTampil = ekspresi;
+        final hasilTampil = teks;
 
         // Simpan ke log jika memang ada perhitungan yang terjadi.
         if (ekspresiTampil != hasilTampil) {
@@ -152,7 +152,7 @@ class KalkulatorController {
 
     final angka = RegExp(r'[\d.]*$').stringMatch(ekspresi) ?? '';
 
-    if (k == ',') {
+    if (k == '.') {
       if (!angka.contains('.')) ekspresi += angka.isEmpty ? '0.' : '.';
     } else if (angka == '0') {
       // Hindari angka seperti 007.
