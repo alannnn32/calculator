@@ -1,17 +1,48 @@
 import 'format.dart';
 import 'hitung.dart';
 
-/// Menyimpan isi layar dan mengatur aksi setiap tombol.
+class RiwayatItem {
+  const RiwayatItem({
+    required this.ekspresi,
+    required this.hasil,
+    required this.waktu,
+  });
+
+  final String ekspresi;
+  final String hasil;
+  final String waktu;
+}
+
+/// Menyimpan isi layar, riwayat log, dan mengatur aksi setiap tombol.
 class KalkulatorController {
   String ekspresi = '';
   bool selesai = false; // true setelah tombol = ditekan
+  bool modeExt = false; // true jika baris ilmiah EXT aktif
+  final List<RiwayatItem> riwayat = [];
+
+  double? get _nilaiSaatIni => hitung(ekspresi);
+
+  bool get adaError {
+    final v = _nilaiSaatIni;
+    return v != null && (!v.isFinite || v.isNaN);
+  }
 
   String get hasil {
-    final v = hitung(ekspresi);
+    final v = _nilaiSaatIni;
     if (v == null) return '';
-    if (!v.isFinite) return 'Tidak bisa dibagi 0';
+    if (v.isNaN) return 'ERR // INVALID';
+    if (!v.isFinite) return 'ERR // DIV 0';
     return format(v).replaceAll('.', ',');
   }
+
+  void toggleModeExt() => modeExt = !modeExt;
+
+  void muatDariRiwayat(RiwayatItem item) {
+    ekspresi = item.hasil.replaceAll(',', '.');
+    selesai = false;
+  }
+
+  void hapusRiwayat() => riwayat.clear();
 
   void tekan(String k) => _proses(k);
 
@@ -30,8 +61,27 @@ class KalkulatorController {
     }
     if (k == '=') {
       final v = hitung(ekspresi);
-      if (v != null && v.isFinite) {
+      if (v != null && v.isFinite && !v.isNaN) {
         final teks = format(v);
+        final ekspresiTampil = ekspresi.replaceAll('.', ',');
+        final hasilTampil = teks.replaceAll('.', ',');
+
+        // Simpan ke log jika memang ada perhitungan yang terjadi.
+        if (ekspresiTampil != hasilTampil) {
+          final now = DateTime.now();
+          final jam = now.hour.toString().padLeft(2, '0');
+          final menit = now.minute.toString().padLeft(2, '0');
+          riwayat.insert(
+            0,
+            RiwayatItem(
+              ekspresi: ekspresiTampil,
+              hasil: hasilTampil,
+              waktu: '$jam:$menit',
+            ),
+          );
+          if (riwayat.length > 30) riwayat.removeLast();
+        }
+
         // Angka berbentuk eksponen tetap ditampilkan sebagai hasil saja.
         if (!teks.contains('e')) {
           ekspresi = teks;
@@ -41,23 +91,56 @@ class KalkulatorController {
       return;
     }
 
+    final akhir = ekspresi.isEmpty ? '' : ekspresi[ekspresi.length - 1];
+
+    // Tombol kuadrat (postfix)
+    if (k == 'x²') {
+      selesai = false;
+      if (ekspresi.length < 48 && RegExp(r'[\d)π%²]').hasMatch(akhir)) {
+        ekspresi += '²';
+      }
+      return;
+    }
+
+    // Tombol tutup kurung
+    if (k == ')') {
+      selesai = false;
+      final buka = '('.allMatches(ekspresi).length;
+      final tutup = ')'.allMatches(ekspresi).length;
+      if (ekspresi.length < 48 &&
+          buka > tutup &&
+          RegExp(r'[\d)π%²]').hasMatch(akhir)) {
+        ekspresi += ')';
+      }
+      return;
+    }
+
     final angkaBaru = !operatorList.contains(k) && k != '%';
     if (selesai && angkaBaru) ekspresi = '';
     selesai = false;
-    if (ekspresi.length >= 40) return;
+    if (ekspresi.length >= 48) return;
 
     if (operatorList.contains(k)) {
       _tambahOperator(k);
       return;
     }
 
-    final akhir = ekspresi.isEmpty ? '' : ekspresi[ekspresi.length - 1];
+    final akhirBaru = ekspresi.isEmpty ? '' : ekspresi[ekspresi.length - 1];
+
     if (k == '%') {
-      if (RegExp(r'[\d%]').hasMatch(akhir)) ekspresi += '%';
+      if (RegExp(r'[\d)π%²]').hasMatch(akhirBaru)) ekspresi += '%';
       return;
     }
 
-    if (akhir == '%') ekspresi += '×';
+    if (k == '(' || k == '√' || k == 'π') {
+      ekspresi += k;
+      return;
+    }
+
+    if (RegExp(r'[%)π²]').hasMatch(akhirBaru)) {
+      ekspresi += '×';
+    }
+
     final angka = RegExp(r'[\d.]*$').stringMatch(ekspresi) ?? '';
 
     if (k == ',') {
@@ -73,16 +156,28 @@ class KalkulatorController {
   }
 
   void _tambahOperator(String op) {
-    // Izinkan angka negatif setelah × atau ÷, contoh: 5×−2
-    if (op == '−' && (ekspresi.endsWith('×') || ekspresi.endsWith('÷'))) {
+    // Izinkan angka negatif setelah ×, ÷, (, atau √
+    if (op == '−' &&
+        (ekspresi.endsWith('×') ||
+            ekspresi.endsWith('÷') ||
+            ekspresi.endsWith('(') ||
+            ekspresi.endsWith('√'))) {
       ekspresi += op;
       return;
     }
+
     while (ekspresi.isNotEmpty &&
         (operatorList.contains(ekspresi[ekspresi.length - 1]) ||
             ekspresi.endsWith('.'))) {
       ekspresi = ekspresi.substring(0, ekspresi.length - 1);
     }
-    if (ekspresi.isNotEmpty || op == '−') ekspresi += op;
+
+    final bolehTambah = ekspresi.isNotEmpty &&
+        !ekspresi.endsWith('(') &&
+        !ekspresi.endsWith('√');
+
+    if (bolehTambah || op == '−') {
+      ekspresi += op;
+    }
   }
 }
